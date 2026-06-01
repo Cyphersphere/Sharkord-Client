@@ -1,0 +1,53 @@
+{
+  "name": "sharkord-client",
+  "version": "1.0.0",
+  "description": "Standalone Sharkord desktop client",
+  "main": "electron/main.js",
+  "scripts": {
+    "postinstall": "electron-rebuild -f -w uiohook-napi",
+    "start":      "electron .",
+    "dist:win":   "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "dist:all":   "electron-builder --win --linux"
+  },
+  "build": {
+    "appId": "com.sharkord.client",
+    "productName": "Sharkord",
+    "directories": { "output": "release" },
+    "extraResources": [
+      { "from": "server.config.json", "to": "server.config.json" }
+    ],
+    "files": ["electron/**/*"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sharkord"
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb",      "arch": ["x64"] }
+      ],
+      "icon": "build/icons",
+      "category": "Network"
+    },
+    "deb": {
+      "depends": ["libgtk-3-0", "libnss3", "libxss1"]
+    }
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron":           "^31.3.1",
+    "electron-builder":   "^24.13.3",
+    "electron-rebuild":   "^3.2.9"
+  }
+}

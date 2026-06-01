@@ -1,0 +1,9 @@
+{
+  "_readme": "Edit this file before building your installer. Distribute the built installer to your users.",
+  "serverUrl":           "",
+  "serverName":          "",
+  "pttKey":              " ",
+  "muteKey":             "m",
+  "deafenKey":           "d",
+  "globalPttShortcut":   "CommandOrControl+Shift+Space"
+}

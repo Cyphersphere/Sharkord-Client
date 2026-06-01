@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Share Screen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #07090d; color: #dceef5;
+      font-family: 'Segoe UI', monospace;
+      display: flex; flex-direction: column;
+      height: 100vh; padding: 18px; gap: 12px;
+    }
+    h1 { font-size: 14px; font-weight: 600; color: #fff; }
+    .sub { font-size: 11px; color: #4a6b7a; }
+    .scroller { flex: 1; overflow-y: auto; }
+    .section-lbl {
+      font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: #4a6b7a; margin: 12px 0 7px;
+    }
+    .section-lbl:first-child { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+    .item {
+      cursor: pointer; border: 1.5px solid rgba(0,210,255,.15);
+      border-radius: 7px; padding: 7px;
+      background: #0d1420; transition: all .15s;
+    }
+    .item:hover { border-color: #00d2ff; background: rgba(0,210,255,.08); }
+    .item img {
+      width: 100%; border-radius: 3px; display: block;
+      aspect-ratio: 16/9; object-fit: cover; background: #111; margin-bottom: 6px;
+    }
+    .item .name {
+      font-size: 11px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; color: #b0cfd8;
+    }
+    .footer { display: flex; justify-content: flex-end; flex-shrink: 0; }
+    .cancel {
+      padding: 7px 18px; border-radius: 5px; cursor: pointer;
+      background: transparent; border: 1px solid rgba(0,210,255,.25);
+      color: #8aabb5; font-size: 12px; font-family: inherit;
+    }
+    .cancel:hover { border-color: rgba(0,210,255,.5); color: #dceef5; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,210,255,.2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Choose what to share</h1>
+    <p class="sub">Click a screen or window to start sharing</p>
+  </div>
+  <div class="scroller" id="scroller">
+    <p style="color:#4a6b7a;font-size:12px">Loading sources…</p>
+  </div>
+  <div class="footer">
+    <button class="cancel" id="cancel">Cancel</button>
+  </div>
+
+  <script>
+    document.getElementById('cancel').addEventListener('click', function () {
+      window.pickerAPI.cancel()
+    })
+
+    window.pickerAPI.onSources(function (sources) {
+      var scroller = document.getElementById('scroller')
+      scroller.innerHTML = ''
+
+      var screens = sources.filter(function (s) { return s.id.startsWith('screen:') })
+      var windows = sources.filter(function (s) { return !s.id.startsWith('screen:') })
+
+      function renderSection (label, items) {
+        if (!items.length) return
+        var lbl = document.createElement('div')
+        lbl.className = 'section-lbl'
+        lbl.textContent = label
+        scroller.appendChild(lbl)
+
+        var grid = document.createElement('div')
+        grid.className = 'grid'
+        items.forEach(function (src) {
+          var div = document.createElement('div')
+          div.className = 'item'
+          var img = document.createElement('img')
+          img.src = src.thumbnail
+          var name = document.createElement('div')
+          name.className = 'name'
+          name.textContent = src.name
+          div.appendChild(img)
+          div.appendChild(name)
+          div.addEventListener('click', function () {
+            window.pickerAPI.select(src.id)
+          })
+          grid.appendChild(div)
+        })
+        scroller.appendChild(grid)
+      }
+
+      renderSection('Screens', screens)
+      renderSection('Windows', windows)
+    })
+  </script>
+</body>
+</html>
